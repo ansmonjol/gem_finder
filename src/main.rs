@@ -49,13 +49,22 @@ fn main() {
             .read_line(&mut coordinates)
             .expect("Failed to read line");
 
-        let coordinates: Vec<i32> = coordinates
-            .split_whitespace()
-            .map(|s| s.parse().expect("Please type a number!"))
-            .collect();
+        let parts = coordinates.split_whitespace().collect::<Vec<&str>>();
+        if parts.len() != 2 {
+            println!("\x1b[31mTwo numbers are required, separated with a space\x1b[0m\n");
+            continue;
+        }
 
-        let x = coordinates[0];
-        let y = coordinates[1];
+        let (x, y) = match (parts[0].parse::<i32>(), parts[1].parse::<i32>()) {
+            (Ok(x), Ok(y)) => (x, y),
+            (_, _) => {
+                println!(
+                    "\x1b[31mInvalid coordinates: {}, should be between 0 and 4\x1b[0m\n",
+                    coordinates
+                );
+                continue;
+            }
+        };
 
         if x < 0 || x > 4 || y < 0 || y > 4 {
             println!(
